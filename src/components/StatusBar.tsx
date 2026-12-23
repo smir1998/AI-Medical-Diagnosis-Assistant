@@ -30,7 +30,7 @@ export function StatusBar() {
               <span className="inline-flex items-center gap-1.5 border border-paper/15 bg-paper/5 px-2 py-1 font-mono text-[10px] tracking-widest text-paper/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint dot-live" />
                 <span className="text-paper/50">IMAGING</span>
-                <span className="font-semibold text-paper">SIMULATED</span>
+                <span className="font-semibold text-paper">IN BROWSER</span>
               </span>
               <span className="inline-flex items-center gap-1.5 border border-paper/15 bg-paper/5 px-2 py-1 font-mono text-[10px] tracking-widest text-paper/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint dot-live" />

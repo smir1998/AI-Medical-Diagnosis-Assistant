@@ -1,4 +1,5 @@
 import type { Patient } from "./PatientRegistry";
+import { displayFractureScore } from "../lib/fractureScores";
 import type { ImageResult } from "../lib/pixel";
 import type { SymptomAnalysisResult } from "./SymptomChecker";
 
@@ -98,7 +99,10 @@ export function ReportPanel({ symptom, image, patient }: Props) {
 
             {image && (
               <div className="mt-3 space-y-2 border-t border-dashed border-ink/25 pt-3 font-mono text-xs leading-relaxed">
-                <p className="font-mono text-[10px] font-bold tracking-[0.28em] text-teal">── RADIOLOGY MODEL ESTIMATE</p>
+                <p className="font-mono text-[10px] font-bold tracking-[0.28em] text-teal">
+                  {image.inspectionOnly ? "PIXEL INSPECTION" : "RADIOLOGY MODEL ESTIMATE"}
+                </p>
+                {image.inspectionOnly && <p>{image.inspectionOnly} No model was run.</p>}
                 <p>
                   <span className="text-inksoft">IMAGE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</span> {image.fileName}
                 </p>
@@ -113,10 +117,12 @@ export function ReportPanel({ symptom, image, patient }: Props) {
                 )}
                 {image.fractureModel && (
                   <>
-                    <p><span className="text-inksoft">FRACTURE MODEL SCORE :</span> {(image.fractureModel.score * 100).toFixed(1)} / 100</p>
-                    <p><span className="text-inksoft">MODEL FLAG :</span> {image.fractureModel.flagged ? "above development cutoff" : "below development cutoff"}</p>
-                    <p><span className="text-inksoft">CUTOFF :</span> {(image.fractureModel.threshold * 100).toFixed(2)} / 100</p>
-                    <p><span className="text-inksoft">MODEL :</span> {image.fractureModel.modelId} · {image.fractureModel.dataset}</p>
+                    <p className="font-bold">{image.fractureModel.region === "wrist" ? "PEDIATRIC WRIST" : image.fractureModel.region.toUpperCase()} · RESEARCH ONLY</p>
+                    <p>{image.fractureModel.summary}</p>
+                    {image.fractureModel.region === "wrist"
+                      ? image.fractureModel.boxes.map((box, i) => <p key={i}>Region {i + 1} · detector score {(box.score * 100).toFixed(1)} / 100</p>)
+                      : <p>Adjusted fracture score · {displayFractureScore(image.fractureModel.score)} / 100</p>}
+                    <p>{image.fractureModel.modelId}</p>
                   </>
                 )}
                 <p>
@@ -155,7 +161,9 @@ export function ReportPanel({ symptom, image, patient }: Props) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mr-1 inline h-3 w-3 text-amber">
                   <path d="M12 3L1.5 20h21L12 3zM12 9.5v5M12 17.5v.5" />
                 </svg>
-                Research and education only - {image?.fractureModel ? "the fracture score and cutoff are research outputs, not a diagnosis; the Grad-CAM map is not a fracture outline." : "these are independent scores for 18 chest X-ray findings, not calibrated probabilities or a disease diagnosis; the activation map is not a lesion outline."} The models only read their selected X-ray type and are not validated for patient care. Do not use these outputs for care decisions.
+                For education only. {image?.fractureModel && "Scores do not give patient probabilities. A fracture can be missed or falsely flagged. "}
+                {image?.model && "Independent scores for 18 chest X-ray findings cannot establish a disease diagnosis. The map shows model activation. "}
+                Do not use these results for care decisions.
               </p>
             </div>
           </div>

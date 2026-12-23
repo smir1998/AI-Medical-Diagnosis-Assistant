@@ -44,8 +44,13 @@ describe("active application wiring", () => {
     assert.match(image, /inspectImagePixels/);
     assert.match(image, /scoreFrontalChestXray/);
     assert.match(image, /scoreOrthopedicXray/);
-    assert.match(image, /FracAtlas-trained fracture score/);
-    assert.match(image, /activationMapDataUrl/);
+    assert.match(image, /Pediatric wrist/);
+    assert.match(image, /Adjusted fracture score/);
+    assert.match(image, /XrayOverlay/);
+    const overlay = await read("src/components/XrayOverlay.tsx");
+    assert.match(overlay, /activationMapDataUrl/);
+    assert.match(overlay, /fractureModel\.boxes\.map/);
+    assert.match(report, /image\.fractureModel\.summary/);
     assert.match(image, /18 chest findings/i);
     assert.match(image, /findings\.map/);
     assert.match(image, /not calibrated probabilities or a diagnosis/);

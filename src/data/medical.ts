@@ -250,7 +250,7 @@ export const CHAT_KB: ChatEntry[] = [
   {
     keys: ["x-ray", "xray", "upload", "image", "prepare", "fracture", "broken bone", "orthopedic"],
     answer:
-      "The Radiology Lab offers separate research models: TorchXRayVision DenseNet returns independent scores for 18 frontal chest X-ray findings, while a FracAtlas-trained orthopedic model returns a fracture score for musculoskeletal X-rays. Their scores and activation maps are not a patient diagnosis, and each model is limited to its training image scope.",
+      "Select the X-ray type in Radiology Lab. TorchXRayVision scores 18 frontal chest findings. YOLOv7 marks possible fractures on pediatric wrist X-rays. FracAtlas scores have separate adjustments for hand and leg images. Other views support pixel inspection only. Models can miss fractures or flag normal images and cannot diagnose a patient.",
   },
   {
     keys: ["how does", "how it works", "work", "architecture", "pipeline"],
@@ -434,7 +434,8 @@ export const SAMPLE_XRAY_NORMAL =
 export const TICKER_ITEMS = [
   "Educational demonstration only",
   "External model links are references",
-  "Image lab measures pixel statistics",
+  "X-ray models run locally in your browser",
+  "Synthetic samples show pixel statistics only",
   "Symptom scoring uses example profiles",
   "No clinical validation",
   "Patient records are held in app memory",

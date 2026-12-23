@@ -94,8 +94,8 @@ export default function App() {
             <span className="text-alert">_</span>
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-inksoft">
-            Explore 18 chest findings, inspect fracture candidates on pediatric wrist X-rays, or view
-            hand and leg model scores. This educational app has no clinical validation and cannot diagnose a patient.
+            Explore 18 chest findings or select a wrist, hip, shoulder, hand or leg X-ray model.
+            This educational app has no clinical validation and cannot diagnose a patient.
           </p>
         </div>
       </section>

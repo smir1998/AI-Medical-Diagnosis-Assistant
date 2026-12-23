@@ -7,6 +7,7 @@ import { FRACTURE_MODEL_CARD, scoreOrthopedicXray, type Region } from "../lib/fr
 import { BOX_THRESHOLD, WRIST_MODEL_CARD } from "../lib/wrist";
 import { XrayOverlay } from "./XrayOverlay";
 import { displayFractureScore } from "../lib/fractureScores";
+import { ageWarning, ORTHO_REPORT, SHOULDER_LIMIT, WRIST_LIMIT } from "../lib/orthoHeads";
 
 interface Props {
   patientAge?: number;
@@ -14,13 +15,16 @@ interface Props {
 }
 
 type Study = Region | "chest" | "other" | "";
-const names = { chest: "Frontal chest", wrist: "Pediatric wrist", hand: "Hand", leg: "Leg", other: "Other / unsure" };
+const names = { chest: "Frontal chest", wrist: "Pediatric wrist", adultWrist: "Adult wrist", hip: "Hip", shoulder: "Shoulder", hand: "Hand", leg: "Leg", other: "Other / unsure" };
 const guidance = {
   chest: "Use a frontal chest X-ray. Select any of the 18 chest findings to see its activation map. These scores are not calibrated probabilities or a diagnosis.",
   wrist: "Use a single pediatric wrist X-ray. YOLOv7 marks possible fracture regions. The first run downloads the 73 MB detector.",
+  adultWrist: "Experimental adult wrist model. Most training images lack age information.",
+  hip: "Use an adult hip or pelvic radiograph showing the upper femur. The model scores femoral neck and intertrochanteric fractures together.",
+  shoulder: "Experimental adult shoulder localization only. The model cannot classify a film as normal or fractured.",
   hand: "Use a single hand X-ray. This research model often flags normal hands. It cannot determine fracture type or severity.",
   leg: "Use a single leg X-ray. The research model can miss fractures. It cannot determine fracture type or severity.",
-  other: "Pixel inspection only. Hip, shoulder, adult wrist, other anatomy and uncertain views have insufficient evidence for scoring.",
+  other: "Pixel inspection only. Use this option for other anatomy or uncertain views.",
 };
 const button = "border border-ink/40 px-3 py-2 text-xs font-semibold aria-pressed:bg-pine aria-pressed:text-paper hover:border-teal focus-visible:outline-teal";
 
@@ -64,9 +68,10 @@ export function ImageAnalysis({ patientAge, onComplete }: Props) {
     }
   };
 
-  const adultWrist = study === "wrist" && patientAge !== undefined && patientAge >= 18;
+  const mismatch = ageWarning(study, patientAge);
+  const regional = study === "adultWrist" || study === "hip" || study === "shoulder";
   const inspectionOnly = image?.source === "sample" ? "Synthetic chest illustration."
-    : adultWrist ? "The active chart is for an adult. The wrist model was trained on pediatric images."
+    : mismatch ? mismatch
     : study === "other" ? "Image outside the supported model scope." : "";
 
   const analyze = async () => {
@@ -91,6 +96,7 @@ export function ImageAnalysis({ patientAge, onComplete }: Props) {
       }
       signal.throwIfAborted();
       setIndex(analysis.model?.findings[0]?.modelIndex ?? 0);
+      setOverlay(!regional);
       setResult(analysis);
       if (image.source === "upload") onComplete(analysis);
     } catch (cause) {
@@ -121,8 +127,16 @@ export function ImageAnalysis({ patientAge, onComplete }: Props) {
           ))}
         </div>
         <p className="mt-3 text-sm text-inksoft">
-          {adultWrist ? inspectionOnly + " Pixel inspection only." : study ? guidance[study] : "Select the body region to choose a model. The app cannot verify the anatomy or age from an image."}
+          {mismatch ? mismatch + " Pixel inspection only." : study ? guidance[study] : "Select the body region to choose a model. The app cannot verify the anatomy or age from an image."}
         </p>
+        {!mismatch && (study === "adultWrist" || study === "shoulder") &&
+          <p className="mt-2 border-l-2 border-amber bg-amber/10 px-3 py-2 text-sm font-semibold">
+            {study === "adultWrist" ? WRIST_LIMIT : SHOULDER_LIMIT} For model research only.
+          </p>}
+        {regional && !mismatch && <p className="mt-1 text-xs text-inksoft">
+          The first run downloads an 89 MB model shared across these three views.{" "}
+          <a className="underline" href={ORTHO_REPORT} target="_blank" rel="noreferrer">Review test results and limitations</a>
+        </p>}
       </fieldset>
       <div className="flex flex-wrap items-center gap-2">
         <label className={`${button} border-dashed border-teal text-teal focus-within:outline ${study ? "cursor-pointer" : "opacity-50"}`}>
@@ -164,12 +178,17 @@ export function ImageAnalysis({ patientAge, onComplete }: Props) {
               {fracture.region === "wrist" ? <>
                 {fracture.boxes.map((box, i) => <p key={i} className="font-mono text-xs">Region {i + 1} · detector score {(box.score * 100).toFixed(1)} / 100</p>)}
                 <p className="text-xs">Only fracture candidates scoring above {BOX_THRESHOLD * 100} / 100 are shown. Boxes are approximate. Scores describe detections and cannot tell you the chance of a fracture.</p>
+              </> : fracture.region === "shoulder" ? (
+                <p className="text-xs">The experimental map measures similarity to annotated areas. There is no image-level score.</p>
+              ) : fracture.region === "adultWrist" || fracture.region === "hip" ? <>
+                <p className="font-mono text-base">Fracture model score · {(fracture.score * 100).toFixed(1)} / 100</p>
+                <p className="text-xs">This score cannot estimate your chance of a fracture. The heatmap shows only the image patches that contributed positively to the score. It cannot locate an injury.</p>
               </> : <>
                 <p className="font-mono text-base">Adjusted fracture score · {displayFractureScore(fracture.score)} / 100</p>
                 <p className="text-xs">Below 10 is low, 10 to under 50 is inconclusive, and 50 or higher is strong. These research scores cannot estimate an individual’s risk. The heatmap shows activation and cannot locate a fracture precisely.</p>
               </>}
-              <a className="block text-xs underline" href={fracture.region === "wrist" ? WRIST_MODEL_CARD : FRACTURE_MODEL_CARD} target="_blank" rel="noreferrer">{fracture.modelId}</a>
-              <a className="block text-xs underline" href="https://github.com/smir1998/AI-Medical-Diagnosis-Assistant/blob/main/docs/fracture-models.md" target="_blank" rel="noreferrer">Test results and limitations</a>
+              <a className="block text-xs underline" href={regional ? ORTHO_REPORT : fracture.region === "wrist" ? WRIST_MODEL_CARD : FRACTURE_MODEL_CARD} target="_blank" rel="noreferrer">{fracture.modelId}</a>
+              {!regional && <a className="block text-xs underline" href="https://github.com/smir1998/AI-Medical-Diagnosis-Assistant/blob/main/docs/fracture-models.md" target="_blank" rel="noreferrer">Test results and limitations</a>}
             </>}
             {result?.model && selected && <>
               <p className="font-bold text-paper">{selected.name} · {(selected.score * 100).toFixed(1)} / 100</p>

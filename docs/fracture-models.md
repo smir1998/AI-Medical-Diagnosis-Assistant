@@ -40,7 +40,7 @@ The new strong band includes fewer false alarms and fewer labeled fractures than
 
 Mean squared error against the binary labels (Brier score, lower is better) decreased from 0.1285 to 0.1186 for hand and 0.0313 to 0.0284 for leg. The test labels did not fit the adjustments. This comparison uses the same public dataset as the upstream model and a previously exported ONNX file. The original export used sample images for quantization checks and removed activation quantization. Those sample images were not verified as disjoint from test. The results are internal checks with small positive counts. They do not establish better clinical sensitivity or generalization.
 
-Hip and shoulder are limited to pixel inspection because of the sparse positive cases in the [upstream evaluation](https://github.com/Akinchan-Jain-7/fracatlas-fracture-detection/blob/a16d576d8ef4a837246361867e08805d0620331a/results/phase3_p5_convnext_tiny_s44/report.md). Adult wrist and uncertain views also use pixel inspection. Select the correct anatomy and age group manually. The app cannot verify them from pixels.
+Adult wrist, hip and shoulder use [separate DINOv2-based research models](orthopedics.md). Select the anatomy and age group manually. The app cannot verify them from pixels. Use pixel inspection for uncertain views.
 
 ## Reproduce the checks
 

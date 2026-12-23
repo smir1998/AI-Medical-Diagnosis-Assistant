@@ -1,19 +1,21 @@
 import { adjustedFractureScore, type BoneRegion } from "./fractureScores";
 import { runModel } from "./modelRunner";
 import type { RunOptions } from "./modelTypes";
-import { decodeImage, grayscale, resizeHorizontal, resizeVertical } from "./xrayPixels";
+import { decodeImage, grayscale, normalizedRgb, resizeHorizontal, resizeVertical } from "./xrayPixels";
+import { applyOrthoHead, type OrthoRegion } from "./orthoHeads";
 import { wristBoxes, wristPixels, type WristBox } from "./wrist";
 
 export const FRACTURE_MODEL_CARD = "https://huggingface.co/akinchanJain7/fracture-detection-model";
 export const FRACTURE_CAM_SIZE = 12;
 export const BONE_SIZE = 384;
-export type Region = BoneRegion | "wrist";
+export type Region = BoneRegion | "wrist" | OrthoRegion;
 
 export type FractureModelResult = {
   modelId: string;
   summary: string;
 } & (
   | { region: "wrist"; boxes: WristBox[] }
+  | ReturnType<typeof applyOrthoHead>
   | { region: BoneRegion; score: number; camMap: number[] }
 );
 
@@ -32,19 +34,17 @@ function bonePixels(rgba: Uint8ClampedArray, width: number, height: number) {
   for (let y = 0; y < h; y++) {
     square.set(pixels.subarray(y * w, (y + 1) * w), (y + top) * BONE_SIZE + left);
   }
-  const result = new Float32Array(3 * plane);
-  const mean = [0.485, 0.456, 0.406];
-  const std = [0.229, 0.224, 0.225];
-  for (let channel = 0; channel < 3; channel++) {
-    for (let i = 0; i < plane; i++) {
-      result[channel * plane + i] = (square[i] / 255 - mean[channel]) / std[channel];
-    }
-  }
-  return result;
+  return normalizedRgb(square);
 }
 
 export async function scoreOrthopedicXray(dataUrl: string, region: Region, options: RunOptions): Promise<FractureModelResult> {
   const { rgba, width, height } = await decodeImage(dataUrl);
+  if (region === "adultWrist" || region === "hip" || region === "shoulder") {
+    const rows = resizeHorizontal(grayscale(rgba), width, height, 224);
+    const pixels = normalizedRgb(resizeVertical(rows, 224, height, 224));
+    const output = await runModel("ortho", pixels, options);
+    return applyOrthoHead(region, output.last_hidden_state);
+  }
   if (region === "wrist") {
     const output = await runModel("wrist", wristPixels(rgba, width, height), options);
     const boxes = wristBoxes(output.detections);

@@ -28,6 +28,18 @@ export function grayscale(rgba: Uint8ClampedArray) {
   return gray;
 }
 
+export function normalizedRgb(gray: Uint8Array) {
+  const result = new Float32Array(3 * gray.length);
+  const mean = [0.485, 0.456, 0.406];
+  const std = [0.229, 0.224, 0.225];
+  for (let channel = 0; channel < 3; channel++) {
+    for (let i = 0; i < gray.length; i++) {
+      result[channel * gray.length + i] = (gray[i] / 255 - mean[channel]) / std[channel];
+    }
+  }
+  return result;
+}
+
 function coefficients(inputSize: number, outputSize: number) {
   const scale = inputSize / outputSize;
   const filterScale = Math.max(scale, 1);

@@ -42,7 +42,8 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
     send({ progress: "Analyzing pixels…" });
     const size = model === "wrist" ? 640 : model === "bones" ? 384 : 224;
     const tensor = new ort.Tensor("float32", pixels, [1, model === "chest" ? 1 : 3, size, size]);
-    const result = await session.run({ [model === "wrist" ? "images" : "image"]: tensor });
+    const input = model === "wrist" ? "images" : model === "ortho" ? "pixel_values" : "image";
+    const result = await session.run({ [input]: tensor });
     const output: Prediction = {};
     for (const [name, value] of Object.entries(result)) {
       if (value.type !== "float32" || !(value.data instanceof Float32Array) || !value.data.every(Number.isFinite)) {

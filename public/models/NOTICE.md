@@ -20,4 +20,13 @@ The file `fracatlas-fracture-int8.onnx` is derived from [Akinchan Jain's ConvNeX
 
 Data credit goes to Abedeen et al. for [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fitting and evaluation use resized grayscale images with padding.
 
-The application does not redistribute either radiograph dataset.
+## Adult wrist, hip and shoulder
+
+MedLens uses the [DINOv2 small encoder](https://huggingface.co/facebook/dinov2-small) from Meta AI, Oquab et al., [DINOv2](https://arxiv.org/abs/2304.07193). The unchanged [ONNX Community export](https://huggingface.co/onnx-community/dinov2-small/tree/8b1f705a3a7f6f062f6bdd21986c1583d3ef105d) is included as `dinov2-small.onnx` with the [Apache 2.0 license](DINOv2-LICENSE.txt). MedLens trained additional linear models for research and education only. The source licenses apply independently of the app's MIT license.
+
+- Asghar Ali and Raheel Noor, [BoneFract](https://doi.org/10.17632/gv5wrv5fyz.1) via [Kaggle](https://www.kaggle.com/datasets/ornob22/bonefract-a-bone-fracture-dataset), CC BY 4.0. Wrist inputs were resized and converted to grayscale. Age-tagged wrist images from GRAZPEDWRI-DX are credited above.
+- Mohaidat, Amin, Khasawneh et al., [KAUH-HipFX](https://www.kaggle.com/datasets/mohammadaminalqasem/kauh-hipfx), [associated study](https://doi.org/10.1007/s10278-026-02395-z), [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Used for noncommercial research. No altered radiographs are distributed.
+- Andrew Wageh, [Arm and Shoulder Fracture Dataset v2](https://www.kaggle.com/datasets/andrewwageh111/arm-and-shoulder-fracture-dataset), [project documentation](https://github.com/Andrew-Wageh/AETHEA-Fracture-Detection/blob/main/datasets/datasets/shoulder_arm_dataset_info.md). Only the Fracture_Shoulder subset was used. The project describes academic/research use. Kaggle lists an unknown license. Image identifiers reference [MURA](https://stanfordmlgroup.github.io/competitions/mura/), Rajpurkar et al. The fracture boxes are from the secondary collection.
+- External wrist films from Hassaan Malik, Jahangir Jabbar and Hussain Mehmood, [Wrist Fracture – X-rays](https://doi.org/10.17632/xbdsnzr8ct.1), CC BY 4.0. Additional examples by Mikael Häggström, CC0. Sources and test protocol are in [the evaluation report](https://github.com/smir1998/AI-Medical-Diagnosis-Assistant/blob/main/docs/orthopedics.md).
+
+The application does not redistribute the radiograph datasets. Review source terms before any further use.

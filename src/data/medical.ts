@@ -250,7 +250,7 @@ export const CHAT_KB: ChatEntry[] = [
   {
     keys: ["x-ray", "xray", "upload", "image", "prepare", "fracture", "broken bone", "orthopedic"],
     answer:
-      "Select the X-ray type in Radiology Lab. TorchXRayVision scores 18 frontal chest findings. YOLOv7 marks possible fractures on pediatric wrist X-rays. FracAtlas scores have separate adjustments for hand and leg images. Other views support pixel inspection only. Models can miss fractures or flag normal images and cannot diagnose a patient.",
+      "Select the X-ray type in Radiology Lab. TorchXRayVision scores 18 frontal chest findings. YOLOv7 marks possible fractures on pediatric wrist X-rays. Adult wrist and hip have separate research scores. Most wrist training images lack ages. Shoulder has an experimental map that performed poorly in external testing. FracAtlas scores have separate adjustments for hand and leg images. Models can miss fractures or flag normal images and cannot diagnose a patient.",
   },
   {
     keys: ["how does", "how it works", "work", "architecture", "pipeline"],

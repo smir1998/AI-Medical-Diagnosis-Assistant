@@ -1,5 +1,6 @@
 import type { ImageResult } from "../lib/pixel";
 import { activationMapDataUrl } from "../lib/cxrModel";
+import { GRID } from "../lib/orthoHeads";
 import { BONE_SIZE, boneGeometry, FRACTURE_CAM_SIZE } from "../lib/fractureModel";
 
 export function XrayOverlay({ result, index }: { result: ImageResult; index: number }) {
@@ -20,6 +21,10 @@ export function XrayOverlay({ result, index }: { result: ImageResult; index: num
     );
   }
   if (fractureModel) {
+    if (fractureModel.region === "adultWrist" || fractureModel.region === "hip" || fractureModel.region === "shoulder") {
+      return <img className={layer + " opacity-60"} alt={fractureModel.region === "shoulder" ? "Experimental shoulder map" : "Patch contributions"}
+        src={activationMapDataUrl(fractureModel.camMap, GRID)} />;
+    }
     // Zoom the padded square back to the exact image content before drawing.
     const { w, h, left, top } = boneGeometry(width, height);
     return <img className="pointer-events-none absolute max-w-none opacity-60" alt="Fracture score activation map"

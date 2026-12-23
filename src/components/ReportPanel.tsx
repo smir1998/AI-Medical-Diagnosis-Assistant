@@ -117,11 +117,14 @@ export function ReportPanel({ symptom, image, patient }: Props) {
                 )}
                 {image.fractureModel && (
                   <>
-                    <p className="font-bold">{image.fractureModel.region === "wrist" ? "PEDIATRIC WRIST" : image.fractureModel.region.toUpperCase()} · RESEARCH ONLY</p>
+                    <p className="font-bold">{image.fractureModel.region === "wrist" ? "PEDIATRIC WRIST" : image.fractureModel.region === "adultWrist" ? "ADULT WRIST" : image.fractureModel.region.toUpperCase()} · RESEARCH ONLY</p>
                     <p>{image.fractureModel.summary}</p>
                     {image.fractureModel.region === "wrist"
                       ? image.fractureModel.boxes.map((box, i) => <p key={i}>Region {i + 1} · detector score {(box.score * 100).toFixed(1)} / 100</p>)
-                      : <p>Adjusted fracture score · {displayFractureScore(image.fractureModel.score)} / 100</p>}
+                      : image.fractureModel.region === "shoulder" ? <p>Experimental localization only.</p>
+                      : image.fractureModel.region === "adultWrist" || image.fractureModel.region === "hip"
+                        ? <p>Fracture model score · {(image.fractureModel.score * 100).toFixed(1)} / 100</p>
+                        : <p>Adjusted fracture score · {displayFractureScore(image.fractureModel.score)} / 100</p>}
                     <p>{image.fractureModel.modelId}</p>
                   </>
                 )}

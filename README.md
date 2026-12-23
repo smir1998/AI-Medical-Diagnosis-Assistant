@@ -6,7 +6,7 @@ MedLens AI is an educational demonstration of medical software concepts. It is n
 
 - **Patient list:** keeps sample patient entries in page memory, shows a demo-data notice, and provides a clear-all control. Data persistence and clinical record management are not implemented; do not enter real patient information.
 - **Symptom Lab:** produces hand-weighted relative scores from a small set of built-in disease profiles. These are not calibrated probabilities or diagnoses.
-- **Radiology Lab:** select a region before uploading a de-identified image. TorchXRayVision `densenet121-res224-all` returns 18 independent findings and a selectable class activation map for frontal chest images. YOLOv7-P6 marks candidate fracture regions on pediatric wrists. The FracAtlas-trained orthopedic model uses separate hand and leg adjustments and a Grad-CAM map. Other views and synthetic samples allow pixel inspection only. After downloading the selected weights, inference runs in the browser. You can cancel an analysis or switch back to the original image.
+- **Radiology Lab** works on de-identified images. TorchXRayVision `densenet121-res224-all` returns 18 independent findings and a selectable class activation map for frontal chest images. YOLOv7-P6 marks candidate fracture regions on pediatric wrists. The FracAtlas-trained orthopedic model scores hand and leg images. Adult wrist and hip have separate DINOv2-based classifiers. The shoulder model offers experimental localization only. Other views and synthetic samples allow pixel inspection. After the model download, inference runs in the browser. You can cancel an analysis or switch back to the original image.
 - **Chatbot:** matches keywords to a small static set of educational answers. It is not a medical language model and cannot assess symptoms or urgency.
 - **Model Registry:** links to external model projects for reference.
 - **Training Grounds:** trains a separate multinomial logistic model on rows from the bundled `public/Training.csv` teaching dataset and reports metrics on a deterministic grouped holdout split. This model does not power Symptom Lab, and its metrics do not establish clinical performance.
@@ -36,6 +36,8 @@ npm test
 ```
 
 ## Limitations
+
+Read the [adult wrist, hip and shoulder test report](docs/orthopedics.md) before using these features. Most wrist training images lack age data. All five fracture-positive images in the age-verified holdout scored below the research cutoff. The experimental shoulder map failed to flag any of the ten fracture-positive FracAtlas films in an external check. An empty map provides no reassurance.
 
 The app has not been clinically validated. Its research scores cannot establish a diagnosis, estimate individual risk, exclude injury or guide care. A clinician must interpret the original study. The app checks file size, resolution, contrast and model integrity. Users must identify anatomy, age group and projection. The app cannot verify these from the pixels. Do not enter identifiable patient information.
 

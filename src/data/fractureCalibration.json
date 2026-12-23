@@ -1,0 +1,16 @@
+{
+  "hand": {
+    "slope": 0.98917002,
+    "intercept": -0.83484987,
+    "validationImages": 179,
+    "positives": 54
+  },
+  "leg": {
+    "slope": 0.80459159,
+    "intercept": -0.71624314,
+    "validationImages": 310,
+    "positives": 31
+  },
+  "low": 0.1,
+  "high": 0.5
+}

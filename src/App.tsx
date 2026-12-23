@@ -40,7 +40,13 @@ export default function App() {
     setTab("patient");
   };
 
-  const recordImageResult = (image: ImageResult) => {
+  const recordImageResult = (image: ImageResult | null) => {
+    if (!image) {
+      setReport(previous => previous?.patientId === activePatientId && previous.image
+        ? previous.symptom ? { ...previous, image: undefined } : null
+        : previous);
+      return;
+    }
     const patientSnapshot = activePatient
       ? { ...activePatient, vitals: { ...activePatient.vitals }, flags: [...activePatient.flags] }
       : null;
@@ -88,9 +94,8 @@ export default function App() {
             <span className="text-alert">_</span>
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-inksoft">
-            An educational software demo, not a clinical decision-support tool. Symptom scores use a small reference table, and
-            the radiology lab has separate research models for chest and orthopedic X-rays, including 18 chest findings and
-            bone fracture scoring with activation maps. Neither model provides a diagnosis or reads other image types.
+            Explore 18 chest findings, inspect fracture candidates on pediatric wrist X-rays, or view
+            hand and leg model scores. This educational app has no clinical validation and cannot diagnose a patient.
           </p>
         </div>
       </section>
@@ -140,7 +145,7 @@ export default function App() {
             <SymptomChecker onComplete={recordSymptomResult} />
           )}
           {tab === "image" && (
-            <ImageAnalysis onComplete={recordImageResult} />
+            <ImageAnalysis key={activePatientId} patientAge={activePatient?.age} onComplete={recordImageResult} />
           )}
           {tab === "chat" && <Chatbot />}
         </div>

@@ -17,6 +17,7 @@ export interface ImageResult extends PixelStats {
   runId: string;
   model?: CxrModelResult;
   fractureModel?: FractureModelResult;
+  inspectionOnly?: string;
 }
 
 /** Calculate descriptive grayscale statistics from RGBA pixel data. */
